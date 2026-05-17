@@ -66,6 +66,17 @@ function unauthorizedMessage(reason) {
   return `この Discord からの利用は許可されていません。(${reason})`;
 }
 
+function replyWithoutMention(message, content) {
+  const payload = typeof content === "string" ? { content } : content;
+  return message.reply({
+    ...payload,
+    allowedMentions: {
+      ...(payload.allowedMentions || {}),
+      repliedUser: false,
+    },
+  });
+}
+
 function buildShortErrorReason(error) {
   const message = String(error?.message || "");
   if (message.includes("Invalid session ID")) return "セッション ID が無効です。";
@@ -608,7 +619,7 @@ client.on(Events.MessageCreate, async (message) => {
       channelId: message.channelId || "dm",
       reason: access.reason,
     });
-    await message.reply(unauthorizedMessage(access.reason)).catch(() => {});
+    await replyWithoutMention(message, unauthorizedMessage(access.reason)).catch(() => {});
     return;
   }
 
@@ -631,7 +642,7 @@ client.on(Events.MessageCreate, async (message) => {
         channelId: message.channelId || "dm",
       });
       const usage = await getSystemUsageSnapshot();
-      await message.reply(formatSystemUsageJa(usage));
+      await replyWithoutMention(message, formatSystemUsageJa(usage));
     } catch (error) {
       console.error("[discord/bot] !used failed:", error);
       const shortReason = buildShortErrorReason(error);
@@ -641,7 +652,7 @@ client.on(Events.MessageCreate, async (message) => {
         channelId: message.channelId || "dm",
         reason: shortReason,
       });
-      await message.reply(`使用状況の取得に失敗しました。(${shortReason})`).catch(() => {});
+      await replyWithoutMention(message, `使用状況の取得に失敗しました。(${shortReason})`).catch(() => {});
     }
     return;
   }
@@ -649,7 +660,7 @@ client.on(Events.MessageCreate, async (message) => {
   const promptText = isMention ? stripBotMention(message.content, client.user.id) : textRaw;
   const prompt = buildPromptWithImages(promptText, imageAttachments);
   if (!prompt) {
-    await message.reply("メッセージ本文を付けてメンションしてください。").catch(() => {});
+    await replyWithoutMention(message, "メッセージ本文を付けてメンションしてください。").catch(() => {});
     return;
   }
 
@@ -681,7 +692,7 @@ client.on(Events.MessageCreate, async (message) => {
         guildId: message.guildId,
         channelId: message.channelId,
       },
-      reply: (content) => message.reply(content),
+      reply: (content) => replyWithoutMention(message, content),
     });
     if (handledCalendar) return;
 
@@ -709,7 +720,7 @@ client.on(Events.MessageCreate, async (message) => {
       category: promptResult.category,
       source: promptResult.source,
     });
-    await message.reply(formatLlmReplyText(promptResult.text, promptResult.engine));
+    await replyWithoutMention(message, formatLlmReplyText(promptResult.text, promptResult.engine));
   } catch (error) {
     console.error("[discord/bot] mention failed:", error);
     const shortReason = buildShortErrorReason(error);
@@ -719,7 +730,7 @@ client.on(Events.MessageCreate, async (message) => {
       channelId: message.channelId || "dm",
       reason: shortReason,
     });
-    await message.reply(`Luvix の応答生成に失敗しました。(${shortReason})`).catch(() => {});
+    await replyWithoutMention(message, `Luvix の応答生成に失敗しました。(${shortReason})`).catch(() => {});
   }
 });
 
