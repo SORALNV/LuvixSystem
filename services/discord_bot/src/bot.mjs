@@ -563,6 +563,15 @@ client.on(Events.MessageCreate, async (message) => {
   const imageAttachments = collectImageAttachments(message);
   const isUsedBang = textRaw.toLowerCase() === "!used";
   const isMention = message.mentions.has(client.user);
+  logEvent("message received", {
+    messageId: message.id,
+    userId: message.author.id,
+    guildId: message.guildId || "dm",
+    channelId: message.channelId || "dm",
+    chars: textRaw.length,
+    images: imageAttachments.length,
+    mention: isMention ? "true" : "false",
+  });
   const isNoMentionChatChannel = appConfig.discordPolicy.noMentionChatChannelIds.includes(
     message.channelId || "",
   );
