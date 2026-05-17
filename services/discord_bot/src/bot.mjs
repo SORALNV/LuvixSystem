@@ -572,6 +572,17 @@ client.on(Events.MessageCreate, async (message) => {
     images: imageAttachments.length,
     mention: isMention ? "true" : "false",
   });
+  if (appConfig.discordPolicy.logChannelId && message.channelId !== appConfig.discordPolicy.logChannelId) {
+    void sendOpsLog("message_received", {
+      messageId: message.id,
+      userId: message.author.id,
+      guildId: message.guildId || "dm",
+      channelId: message.channelId || "dm",
+      chars: textRaw.length,
+      images: imageAttachments.length,
+      mention: isMention ? "true" : "false",
+    });
+  }
   const isNoMentionChatChannel = appConfig.discordPolicy.noMentionChatChannelIds.includes(
     message.channelId || "",
   );
