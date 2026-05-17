@@ -1,0 +1,17 @@
+[Unit]
+Description=Luvix Hermes helper dry-run service
+Documentation=/home/jetson/LuvixSystem/docs/openclaw-hermes-integration.md
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/jetson/LuvixSystem
+EnvironmentFile=-/home/jetson/LuvixSystem/.env
+ExecStart=/usr/bin/node /home/jetson/LuvixSystem/services/hermes_bridge/hermes_bridge_v1.mjs status
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/jetson/LuvixMemory/drafts/hermes_skills
+
+[Install]
+WantedBy=multi-user.target

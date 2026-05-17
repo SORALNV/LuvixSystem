@@ -1,0 +1,56 @@
+# Secrets and local runtime configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.token
+credentials.json
+token.json
+
+# Local Discord/runtime policies with real IDs
+configs/discord/*.local.json
+
+# Dependency and build output
+node_modules/
+services/discord_bot/node_modules/
+__pycache__/
+*.pyc
+
+# Runtime state, logs, caches
+.openclaw/
+.codex/
+logs/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+.cache/
+
+# Memory/personal data lives in LuvixMemory
+life_wiki/
+raw_sources/
+wiki/
+drafts/
+skills/approved/*.md
+docs/knowledge/ops_journal/
+
+# Large model/assets
+models/
+*.gguf
+*.bin
+*.pt
+*.onnx
+*.mp4
+*.mov
+*.wav
+*.flac
+*.zip
+*.tar
+*.tar.gz
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*~
+*.tmp

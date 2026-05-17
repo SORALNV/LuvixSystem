@@ -1,0 +1,24 @@
+{
+  "enabled": true,
+  "notifyChannelId": "",
+  "timezone": "Asia/Tokyo",
+  "morning": {
+    "enabled": true,
+    "text": "おはようございます。Luvix の定期モニタリングです。"
+  },
+  "night": {
+    "enabled": true,
+    "text": "明日の準備リマインドです。予定・重要タスク・通知設定を確認してください。"
+  },
+  "health": {
+    "enabled": true,
+    "cooldownMinutes": 60,
+    "thresholds": {
+      "ramUsedPct": 85,
+      "swapUsedPct": 40,
+      "diskUsedPct": 90,
+      "cpuTempC": 80
+    }
+  },
+  "stateFile": ""
+}

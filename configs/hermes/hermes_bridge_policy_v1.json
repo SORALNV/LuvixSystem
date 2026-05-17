@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "enabled": false,
+  "hermesBinEnv": "HERMES_BIN",
+  "defaultHermesBin": "hermes",
+  "sandboxCwd": "/home/jetson/LuvixSystem",
+  "timeoutMs": 30000,
+  "draftOutputDir": "/home/jetson/LuvixMemory/drafts/hermes_skills",
+  "lifeRepositoryPathEnv": "LIFE_REPOSITORY_PATH",
+  "allowLifeRead": false,
+  "allowLifeWrite": false,
+  "allowExternalNetwork": false,
+  "allowedCommands": [
+    {
+      "name": "version",
+      "args": [
+        "--version"
+      ]
+    },
+    {
+      "name": "claw_migrate_dry_run",
+      "args": [
+        "claw",
+        "migrate",
+        "--dry-run"
+      ]
+    }
+  ],
+  "forbiddenCommands": [
+    "rm",
+    "sudo",
+    "curl",
+    "wget",
+    "git push",
+    "systemctl",
+    "calendar create",
+    "calendar update",
+    "calendar delete"
+  ]
+}

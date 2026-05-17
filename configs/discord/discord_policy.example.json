@@ -1,0 +1,12 @@
+{
+  "allowedUserIds": [],
+  "allowedGuildIds": [],
+  "allowedChannelIds": [],
+  "noMentionChatChannelIds": [],
+  "commandRegistrationGuildIds": [],
+  "logChannelId": "",
+  "dailySummaryEnabled": true,
+  "dailySummaryIntervalHours": 24,
+  "allowDirectMessages": false,
+  "enableMentionReply": true
+}

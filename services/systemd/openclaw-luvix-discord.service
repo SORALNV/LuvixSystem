@@ -1,0 +1,18 @@
+[Unit]
+Description=Luvix Discord Bot
+After=network-online.target openclaw-luvix.service llama-local-router.service
+Wants=network-online.target openclaw-luvix.service llama-local-router.service
+
+[Service]
+Type=simple
+User=jetson
+WorkingDirectory=/home/jetson/LuvixSystem/services/discord_bot
+Environment=HOME=/home/jetson
+Environment=PATH=/home/jetson/.nvm/versions/node/v24.12.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=-/home/jetson/LuvixSystem/.env
+ExecStart=/home/jetson/.nvm/versions/node/v24.12.0/bin/node /home/jetson/LuvixSystem/services/discord_bot/src/bot.mjs
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

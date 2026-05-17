@@ -1,0 +1,18 @@
+[Unit]
+Description=OpenClaw Luvix Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+WorkingDirectory=/home/jetson/LuvixSystem
+Environment=HOME=/home/jetson
+Environment=PATH=/home/jetson/.nvm/versions/node/v24.12.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=-/home/jetson/LuvixSystem/.env
+ExecStart=/home/jetson/.nvm/versions/node/v24.12.0/bin/node /home/jetson/.nvm/versions/node/v24.12.0/lib/node_modules/openclaw/openclaw.mjs --profile luvix gateway --port 18790
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

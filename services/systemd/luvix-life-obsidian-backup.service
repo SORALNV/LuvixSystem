@@ -1,0 +1,14 @@
+[Unit]
+Description=Luvix LIFE Obsidian daily GitHub backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jetson
+WorkingDirectory=/home/jetson/LuvixSystem
+EnvironmentFile=/home/jetson/LuvixSystem/.env
+ExecStart=/home/jetson/LuvixSystem/services/life_backup/life_obsidian_backup_v1.sh run
+
+[Install]
+WantedBy=multi-user.target

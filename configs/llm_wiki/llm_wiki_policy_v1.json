@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "enabled": true,
+  "mode": "luvix_managed_vault",
+  "rootDir": "/home/jetson/LuvixMemory",
+  "rawDir": "/home/jetson/LuvixMemory/raw_sources",
+  "wikiDir": "/home/jetson/LuvixMemory/wiki",
+  "schemaPath": "/home/jetson/LuvixMemory/schema/AGENTS.md",
+  "indexPath": "/home/jetson/LuvixMemory/wiki/index.md",
+  "logPath": "/home/jetson/LuvixMemory/wiki/log.md",
+  "humanOwns": [
+    "raw_sources/**",
+    "schema/**"
+  ],
+  "llmOwns": [
+    "wiki/articles/**",
+    "wiki/papers/**",
+    "wiki/concepts/**",
+    "wiki/entities/**",
+    "wiki/queries/**",
+    "wiki/index.md",
+    "wiki/log.md"
+  ],
+  "llmMustNotModify": [
+    "raw_sources/**",
+    "configs/**",
+    ".env",
+    "**/*.pdf",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.webp"
+  ],
+  "requiredPageFrontmatter": [
+    "title",
+    "type",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "allowedPageTypes": [
+    "source_summary",
+    "concept",
+    "entity",
+    "query",
+    "index",
+    "log"
+  ],
+  "defaultLanguage": "ja",
+  "linkStyle": "obsidian_wikilink",
+  "allowLifeRepositoryRead": false,
+  "allowLifeRepositoryWrite": false,
+  "requireHumanApprovalForExternalSources": true,
+  "queryFilingRequiresApproval": true,
+  "maxMarkdownBytes": 262144
+}

@@ -1,0 +1,72 @@
+{
+  "env": {
+    "OPENCLAW_BASE_URL": "https://integrate.api.nvidia.com/v1",
+    "OPENCLAW_GATEWAY_PORT": "18790",
+    "LIFE_REPOSITORY_PATH": "/home/jetson/LIFE"
+  },
+  "gateway": {
+    "mode": "local",
+    "port": 18790,
+    "bind": "loopback",
+    "auth": {
+      "mode": "token",
+      "token": "${OPENCLAW_GATEWAY_TOKEN}"
+    },
+    "tailscale": {
+      "mode": "off",
+      "resetOnExit": false
+    }
+  },
+  "models": {
+    "mode": "replace",
+    "providers": {
+      "nvidia": {
+        "baseUrl": "${OPENCLAW_BASE_URL}",
+        "api": "openai-completions",
+        "authHeader": true,
+        "apiKey": "${NVIDIA_API_KEY}",
+        "models": [
+          {
+            "id": "${NVIDIA_MODEL_ID}",
+            "name": "${NVIDIA_MODEL_ID}",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 128000,
+            "maxTokens": 8192
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "nvidia/${NVIDIA_MODEL_ID}",
+        "fallbacks": []
+      },
+      "workspace": "/home/jetson/LuvixSystem",
+      "compaction": {
+        "mode": "safeguard"
+      },
+      "maxConcurrent": 2,
+      "subagents": {
+        "maxConcurrent": 4
+      },
+      "sandbox": {
+        "mode": "all"
+      }
+    }
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  }
+}

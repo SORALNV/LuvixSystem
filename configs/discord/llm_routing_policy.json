@@ -1,0 +1,7 @@
+{
+  "defaultMode": "api_only",
+  "channelModeOverrides": {},
+  "apiWrapTechnicalPrompt": true,
+  "localFailureFallbackToApi": true,
+  "localOnlyFailureMessage": "ローカルLLMの応答生成に失敗しました。しばらく待ってから再実行してください。"
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "enabled": true,
+  "approvedDir": "/home/jetson/LuvixMemory/skills/approved",
+  "draftDirsExcluded": [
+    "/home/jetson/LuvixMemory/drafts/hermes_skills",
+    "/home/jetson/LIFE/skills/draft"
+  ],
+  "requiredFrontmatter": [
+    "title",
+    "status",
+    "source",
+    "reviewed_by",
+    "approved_at"
+  ],
+  "requiredStatus": "approved",
+  "maxSkillBytes": 65536,
+  "includePatterns": [
+    "*.md"
+  ]
+}

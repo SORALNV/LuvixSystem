@@ -1,0 +1,11 @@
+[Unit]
+Description=Luvix Scheduled Monitor Health Timer
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=openclaw-luvix-monitor@health.service
+
+[Install]
+WantedBy=timers.target

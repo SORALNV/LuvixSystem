@@ -1,0 +1,10 @@
+[Unit]
+Description=Luvix Scheduled Monitor Morning Timer
+
+[Timer]
+OnCalendar=*-*-* 07:30:00
+Persistent=true
+Unit=openclaw-luvix-monitor@morning.service
+
+[Install]
+WantedBy=timers.target

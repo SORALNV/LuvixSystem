@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Luvix LIFE Obsidian backup daily
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+Unit=luvix-life-obsidian-backup.service
+
+[Install]
+WantedBy=timers.target

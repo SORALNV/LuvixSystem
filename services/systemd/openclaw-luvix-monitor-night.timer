@@ -1,0 +1,10 @@
+[Unit]
+Description=Luvix Scheduled Monitor Night Timer
+
+[Timer]
+OnCalendar=*-*-* 22:00:00
+Persistent=true
+Unit=openclaw-luvix-monitor@night.service
+
+[Install]
+WantedBy=timers.target
