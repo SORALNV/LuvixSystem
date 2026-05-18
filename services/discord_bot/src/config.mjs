@@ -99,6 +99,10 @@ export const appConfig = {
     false,
   ),
   memoryRoot: process.env.LUVIX_MEMORY_ROOT || "/home/jetson/LuvixMemory",
+  memoryAutoWikiIngestEnabled: parseBoolean(
+    process.env.MEMORY_AUTO_WIKI_INGEST_ENABLED,
+    true,
+  ),
   googleCalendar: {
     clientId: process.env.GOOGLE_CALENDAR_CLIENT_ID || "",
     clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || "",

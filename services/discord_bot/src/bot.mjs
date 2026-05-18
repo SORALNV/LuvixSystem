@@ -15,6 +15,7 @@ import {
   extractRememberRequest,
   saveRememberRawSources,
 } from "./memory_capture_v1.mjs";
+import { enqueueRawSourceWikiIngest } from "./memory_wiki_ingest_v1.mjs";
 import { runDualLlmPrompt } from "./llm_controller_v2.mjs";
 import {
   resolveLlmMode,
@@ -655,11 +656,46 @@ client.on(Events.MessageCreate, async (message) => {
         chars: saved.chars,
         images: imageAttachments.length,
       });
+      const ingestQueue = enqueueRawSourceWikiIngest({
+        savedItems,
+        onResult: (result) => {
+          logEvent("memory wiki ingest", {
+            status: result.status,
+            source: result.sourceRel,
+            wiki: result.outputRel,
+          });
+          void sendOpsLog("memory_wiki_ingest", {
+            messageId: message.id,
+            userId: message.author.id,
+            guildId: message.guildId || "dm",
+            channelId: message.channelId || "dm",
+            status: result.status,
+            source: result.sourceRel,
+            wiki: result.outputRel,
+            hash: result.sourceHash.slice(0, 12),
+          });
+        },
+        onError: (error, item) => {
+          const shortReason = buildShortErrorReason(error);
+          logEvent("memory wiki ingest failed", {
+            file: item?.filename || "unknown",
+            reason: shortReason,
+          });
+          void sendOpsLog("memory_wiki_ingest_failed", {
+            messageId: message.id,
+            userId: message.author.id,
+            guildId: message.guildId || "dm",
+            channelId: message.channelId || "dm",
+            file: item?.filename || "unknown",
+            reason: shortReason,
+          });
+        },
+      });
       await replyWithoutMention(
         message,
         savedItems.length === 1
-          ? `保存しました: ${saved.filename}`
-          : `保存しました: ${savedItems.length}件`,
+          ? `保存しました: ${saved.filename}${ingestQueue.disabled ? "" : " / Wiki化キューに追加しました"}`
+          : `保存しました: ${savedItems.length}件${ingestQueue.disabled ? "" : " / Wiki化キューに追加しました"}`,
       );
     } catch (error) {
       console.error("[discord/bot] memory capture failed:", error);
