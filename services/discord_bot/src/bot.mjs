@@ -11,6 +11,10 @@ import {
 import { getLuvixStatus } from "./openclaw_bridge.mjs";
 import { formatSystemUsageJa, getSystemUsageSnapshot } from "./system_usage.mjs";
 import { getCalendarDaySummary } from "./google_calendar_v1.mjs";
+import {
+  extractRememberRequest,
+  saveRememberRawSources,
+} from "./memory_capture_v1.mjs";
 import { runDualLlmPrompt } from "./llm_controller_v2.mjs";
 import {
   resolveLlmMode,
@@ -574,6 +578,8 @@ client.on(Events.MessageCreate, async (message) => {
   const imageAttachments = collectImageAttachments(message);
   const isUsedBang = textRaw.toLowerCase() === "!used";
   const isMention = message.mentions.has(client.user);
+  const promptText = isMention ? stripBotMention(message.content, client.user.id) : textRaw;
+  const rememberRequest = extractRememberRequest(promptText);
   logEvent("message received", {
     messageId: message.id,
     userId: message.author.id,
@@ -600,10 +606,10 @@ client.on(Events.MessageCreate, async (message) => {
   const hasPromptLikeInput = textRaw.length > 0 || imageAttachments.length > 0;
   const isNoMentionChat = isNoMentionChatChannel && !isMention && !isUsedBang && hasPromptLikeInput;
 
-  if (!appConfig.discordPolicy.enableMentionReply && !isNoMentionChat && !isUsedBang) {
+  if (!appConfig.discordPolicy.enableMentionReply && !isNoMentionChat && !isUsedBang && !rememberRequest) {
     return;
   }
-  if (!isMention && !isUsedBang && !isNoMentionChat) return;
+  if (!isMention && !isUsedBang && !isNoMentionChat && !rememberRequest) return;
 
   const access = checkDiscordAccess({
     userId: message.author.id,
@@ -620,6 +626,53 @@ client.on(Events.MessageCreate, async (message) => {
       reason: access.reason,
     });
     await replyWithoutMention(message, unauthorizedMessage(access.reason)).catch(() => {});
+    return;
+  }
+
+  if (rememberRequest) {
+    if (!rememberRequest.ok) {
+      await replyWithoutMention(message, "保存する内容を `覚えといて` の後に書いてください。").catch(() => {});
+      return;
+    }
+    try {
+      const savedItems = await saveRememberRawSources({
+        content: rememberRequest.content,
+        message,
+        images: imageAttachments,
+      });
+      const saved = savedItems[0];
+      logEvent("memory captured", {
+        messageId: message.id,
+        file: saved.filename,
+        chars: saved.chars,
+      });
+      void sendOpsLog("memory_captured", {
+        messageId: message.id,
+        userId: message.author.id,
+        guildId: message.guildId || "dm",
+        channelId: message.channelId || "dm",
+        file: saved.filename,
+        chars: saved.chars,
+        images: imageAttachments.length,
+      });
+      await replyWithoutMention(
+        message,
+        savedItems.length === 1
+          ? `保存しました: ${saved.filename}`
+          : `保存しました: ${savedItems.length}件`,
+      );
+    } catch (error) {
+      console.error("[discord/bot] memory capture failed:", error);
+      const shortReason = buildShortErrorReason(error);
+      void sendOpsLog("memory_capture_failed", {
+        messageId: message.id,
+        userId: message.author.id,
+        guildId: message.guildId || "dm",
+        channelId: message.channelId || "dm",
+        reason: shortReason,
+      });
+      await replyWithoutMention(message, `保存に失敗しました。(${shortReason})`).catch(() => {});
+    }
     return;
   }
 
@@ -657,7 +710,6 @@ client.on(Events.MessageCreate, async (message) => {
     return;
   }
 
-  const promptText = isMention ? stripBotMention(message.content, client.user.id) : textRaw;
   const prompt = buildPromptWithImages(promptText, imageAttachments);
   if (!prompt) {
     await replyWithoutMention(message, "メッセージ本文を付けてメンションしてください。").catch(() => {});

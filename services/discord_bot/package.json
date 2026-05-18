@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/bot.mjs",
     "register": "node src/register_commands.mjs",
-    "check": "node --check src/bot.mjs && node --check src/config.mjs && node --check src/discord_commands.mjs && node --check src/openclaw_bridge.mjs && node --check src/register_commands.mjs && node --check src/scheduler_notify_v1.mjs && node --check src/scheduler_policy_v1.mjs && node --check src/scheduler_state_v1.mjs && node --check src/google_calendar_v1.mjs && node --check src/llm_routing_policy_v2.mjs && node --check src/llm_controller_v2.mjs && node --check ../calendar/calendar_config_v1.mjs && node --check ../calendar/google_calendar_client_v1.mjs && node --check ../calendar/calendar_tools_v1.mjs && node --check ../calendar/calendar_mcp_server_v1.mjs"
+    "check": "node --check src/bot.mjs && node --check src/config.mjs && node --check src/discord_commands.mjs && node --check src/openclaw_bridge.mjs && node --check src/register_commands.mjs && node --check src/scheduler_notify_v1.mjs && node --check src/scheduler_policy_v1.mjs && node --check src/scheduler_state_v1.mjs && node --check src/google_calendar_v1.mjs && node --check src/llm_routing_policy_v2.mjs && node --check src/llm_controller_v2.mjs && node --check src/memory_capture_v1.mjs && node --check ../calendar/calendar_config_v1.mjs && node --check ../calendar/google_calendar_client_v1.mjs && node --check ../calendar/calendar_tools_v1.mjs && node --check ../calendar/calendar_mcp_server_v1.mjs"
   },
   "dependencies": {
     "discord.js": "^14.19.3",

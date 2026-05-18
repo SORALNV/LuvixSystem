@@ -98,6 +98,7 @@ export const appConfig = {
     process.env.DISCORD_ENABLE_MESSAGE_CONTENT_INTENT,
     false,
   ),
+  memoryRoot: process.env.LUVIX_MEMORY_ROOT || "/home/jetson/LuvixMemory",
   googleCalendar: {
     clientId: process.env.GOOGLE_CALENDAR_CLIENT_ID || "",
     clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || "",
