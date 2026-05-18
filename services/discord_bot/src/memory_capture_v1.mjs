@@ -10,6 +10,11 @@ const URL_RE = /\bhttps?:\/\/[^\s<>"')]+/gi;
 const MAX_FETCH_BYTES = 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15000;
 const MAX_REDIRECTS = 3;
+const IMPLICIT_MEMORY_MIN_CHARS = 12;
+const IMPLICIT_MEMORY_MAX_CHARS = 1600;
+const IMPLICIT_DURABLE_RE = /(目標|達成したい|やりたい|したい|目指|習得|学びたい|勉強したい|作りたい|できるように|時間割|授業|講義|通学|通勤|移動時間|締切|期限|毎週|平日|休日|朝|夜|睡眠|バイト|iPad|PC|家では|大学|学校|外では|電車|バス|制約|できる|できない|得意|苦手|短所|長所|性格|今のレベル|今は|頑張って|優先|優先度|予定背景|背景情報)/i;
+const IMPLICIT_SELF_CONTEXT_RE = /(自分|俺|僕|私|うち|こっち|こちら|今後|将来|普段|いつも|基本|最近|今は|後で|あとで)/i;
+const IMPLICIT_TRANSIENT_RE = /^(おはよう|こんにちは|こんばんは|ありがとう|了解|ok|OK|はい|うん|なるほど|テスト|test)$/i;
 
 function slugify(value) {
   return String(value || "discord-memory")
@@ -60,6 +65,36 @@ export function extractRememberRequest(text) {
   return {
     ok: true,
     content,
+  };
+}
+
+export function extractImplicitMemoryCandidate(text, { images = [] } = {}) {
+  if (!appConfig.memoryImplicitCaptureEnabled) return null;
+  if (images.length > 0) return null;
+
+  const raw = String(text || "").trim();
+  if (
+    raw.length < IMPLICIT_MEMORY_MIN_CHARS ||
+    raw.length > IMPLICIT_MEMORY_MAX_CHARS ||
+    IMPLICIT_TRANSIENT_RE.test(raw)
+  ) {
+    return null;
+  }
+  if (REMEMBER_PREFIX_RE.test(raw)) return null;
+  if (/^(!used|\/used)$/i.test(raw)) return null;
+
+  const durable = IMPLICIT_DURABLE_RE.test(raw);
+  if (!durable) return null;
+
+  const questionLike = /[?？]$/.test(raw) || /(?:どう|どこ|なに|何|いつ|誰|できますか|できるかな|ですか|かな)$/.test(raw);
+  const selfContext = IMPLICIT_SELF_CONTEXT_RE.test(raw);
+  const longEnoughStatement = raw.length >= 28 && /[。.!！\n]/.test(raw);
+  if (questionLike && !selfContext && !longEnoughStatement) return null;
+
+  return {
+    ok: true,
+    content: raw,
+    reason: selfContext ? "durable_self_context" : "durable_context",
   };
 }
 

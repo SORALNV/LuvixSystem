@@ -12,6 +12,7 @@ import { getLuvixStatus } from "./openclaw_bridge.mjs";
 import { formatSystemUsageJa, getSystemUsageSnapshot } from "./system_usage.mjs";
 import { getCalendarDaySummary } from "./google_calendar_v1.mjs";
 import {
+  extractImplicitMemoryCandidate,
   extractRememberRequest,
   saveRememberRawSources,
 } from "./memory_capture_v1.mjs";
@@ -258,6 +259,85 @@ async function maybeHandleCalendarRead({ text, images = [], reply, context }) {
   const summary = await getCalendarDaySummary({ dateText: request.dateText });
   await reply(summary);
   return true;
+}
+
+function enqueueSavedMemoryWiki({ savedItems, message, eventName = "memory_captured" }) {
+  const saved = savedItems[0];
+  logEvent(eventName, {
+    messageId: message.id,
+    hash: saved.hash?.slice(0, 12) || "unknown",
+    chars: saved.chars,
+    count: savedItems.length,
+  });
+  void sendOpsLog(eventName, {
+    messageId: message.id,
+    userId: message.author.id,
+    guildId: message.guildId || "dm",
+    channelId: message.channelId || "dm",
+    hash: saved.hash?.slice(0, 12) || "unknown",
+    chars: saved.chars,
+    count: savedItems.length,
+  });
+  return enqueueRawSourceWikiIngest({
+    savedItems,
+    onResult: (result) => {
+      logEvent("memory wiki ingest", {
+        status: result.status,
+        hash: result.sourceHash.slice(0, 12),
+      });
+      void sendOpsLog("memory_wiki_ingest", {
+        messageId: message.id,
+        userId: message.author.id,
+        guildId: message.guildId || "dm",
+        channelId: message.channelId || "dm",
+        status: result.status,
+        hash: result.sourceHash.slice(0, 12),
+      });
+    },
+    onError: (error, item) => {
+      const shortReason = buildShortErrorReason(error);
+      logEvent("memory wiki ingest failed", {
+        hash: item?.hash?.slice(0, 12) || "unknown",
+        reason: shortReason,
+      });
+      void sendOpsLog("memory_wiki_ingest_failed", {
+        messageId: message.id,
+        userId: message.author.id,
+        guildId: message.guildId || "dm",
+        channelId: message.channelId || "dm",
+        hash: item?.hash?.slice(0, 12) || "unknown",
+        reason: shortReason,
+      });
+    },
+  });
+}
+
+async function captureImplicitMemory({ candidate, message, images = [] }) {
+  try {
+    const savedItems = await saveRememberRawSources({
+      content: candidate.content,
+      message,
+      images,
+    });
+    enqueueSavedMemoryWiki({
+      savedItems,
+      message,
+      eventName: "memory_auto_captured",
+    });
+  } catch (error) {
+    const shortReason = buildShortErrorReason(error);
+    logEvent("memory auto capture failed", {
+      messageId: message.id,
+      reason: shortReason,
+    });
+    void sendOpsLog("memory_auto_capture_failed", {
+      messageId: message.id,
+      userId: message.author.id,
+      guildId: message.guildId || "dm",
+      channelId: message.channelId || "dm",
+      reason: shortReason,
+    });
+  }
 }
 
 async function sendOpsLog(eventName, details = {}) {
@@ -581,6 +661,9 @@ client.on(Events.MessageCreate, async (message) => {
   const isMention = message.mentions.has(client.user);
   const promptText = isMention ? stripBotMention(message.content, client.user.id) : textRaw;
   const rememberRequest = extractRememberRequest(promptText);
+  const implicitMemoryCandidate = extractImplicitMemoryCandidate(promptText, {
+    images: imageAttachments,
+  });
   logEvent("message received", {
     messageId: message.id,
     userId: message.author.id,
@@ -642,54 +725,10 @@ client.on(Events.MessageCreate, async (message) => {
         images: imageAttachments,
       });
       const saved = savedItems[0];
-      logEvent("memory captured", {
-        messageId: message.id,
-        file: saved.filename,
-        chars: saved.chars,
-      });
-      void sendOpsLog("memory_captured", {
-        messageId: message.id,
-        userId: message.author.id,
-        guildId: message.guildId || "dm",
-        channelId: message.channelId || "dm",
-        file: saved.filename,
-        chars: saved.chars,
-        images: imageAttachments.length,
-      });
-      const ingestQueue = enqueueRawSourceWikiIngest({
+      const ingestQueue = enqueueSavedMemoryWiki({
         savedItems,
-        onResult: (result) => {
-          logEvent("memory wiki ingest", {
-            status: result.status,
-            source: result.sourceRel,
-            wiki: result.outputRel,
-          });
-          void sendOpsLog("memory_wiki_ingest", {
-            messageId: message.id,
-            userId: message.author.id,
-            guildId: message.guildId || "dm",
-            channelId: message.channelId || "dm",
-            status: result.status,
-            source: result.sourceRel,
-            wiki: result.outputRel,
-            hash: result.sourceHash.slice(0, 12),
-          });
-        },
-        onError: (error, item) => {
-          const shortReason = buildShortErrorReason(error);
-          logEvent("memory wiki ingest failed", {
-            file: item?.filename || "unknown",
-            reason: shortReason,
-          });
-          void sendOpsLog("memory_wiki_ingest_failed", {
-            messageId: message.id,
-            userId: message.author.id,
-            guildId: message.guildId || "dm",
-            channelId: message.channelId || "dm",
-            file: item?.filename || "unknown",
-            reason: shortReason,
-          });
-        },
+        message,
+        eventName: "memory_captured",
       });
       await replyWithoutMention(
         message,
@@ -744,6 +783,14 @@ client.on(Events.MessageCreate, async (message) => {
       await replyWithoutMention(message, `使用状況の取得に失敗しました。(${shortReason})`).catch(() => {});
     }
     return;
+  }
+
+  if (implicitMemoryCandidate) {
+    void captureImplicitMemory({
+      candidate: implicitMemoryCandidate,
+      message,
+      images: imageAttachments,
+    });
   }
 
   const prompt = buildPromptWithImages(promptText, imageAttachments);

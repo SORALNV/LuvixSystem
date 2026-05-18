@@ -103,6 +103,10 @@ export const appConfig = {
     process.env.MEMORY_AUTO_WIKI_INGEST_ENABLED,
     true,
   ),
+  memoryImplicitCaptureEnabled: parseBoolean(
+    process.env.MEMORY_IMPLICIT_CAPTURE_ENABLED,
+    true,
+  ),
   googleCalendar: {
     clientId: process.env.GOOGLE_CALENDAR_CLIENT_ID || "",
     clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || "",
