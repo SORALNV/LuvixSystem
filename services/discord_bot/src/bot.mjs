@@ -88,6 +88,7 @@ function buildShortErrorReason(error) {
   if (message.includes("Invalid session ID")) return "セッション ID が無効です。";
   if (message.includes("NVIDIA_API_KEY is not set")) return "NVIDIA API キーが未設定です。";
   if (message.includes("Google Calendar credentials are not configured")) return "Googleカレンダー認証情報が未設定です。";
+  if (message.includes("invalid_grant") || message.includes("Token has been expired or revoked")) return "Googleカレンダーの再認証が必要です。refresh token が失効または取り消されています。";
   if (message.includes("Google OAuth token request failed")) return "Google OAuth トークン取得に失敗しました。";
   if (message.includes("Google Calendar events request failed")) return "Googleカレンダー予定取得に失敗しました。";
   if (message.includes("Google Calendar API has not been used") || message.includes("it is disabled")) return "Google Calendar API がGoogle Cloud側で未有効です。";
